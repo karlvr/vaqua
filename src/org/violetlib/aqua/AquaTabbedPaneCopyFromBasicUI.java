@@ -1778,7 +1778,8 @@ public class AquaTabbedPaneCopyFromBasicUI extends TabbedPaneUI implements Swing
             } else {
                 // plain text
                 String title = tabPane.getTitleAt(tabIndex);
-                width += JavaSupport.getStringWidth(tabPane, metrics, title);
+                // Round up, because the width can be fractional and a narrower tab would clip the title
+                width += (int) Math.ceil(JavaSupport.getStringWidth(tabPane, metrics, title));
             }
         }
         return width;
