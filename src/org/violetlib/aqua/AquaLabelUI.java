@@ -213,7 +213,24 @@ public class AquaLabelUI extends BasicLabelUI implements AquaComponentUI {
                 return appearance.getColor("controlText");
             }
         }
+        if (!l.isEnabled()) {
+            return getDisabledTextColor(l);
+        }
         return l.getForeground();
+    }
+
+    /**
+     * Return the color for the text of a disabled label. AppKit does not dim a disabled label, but Swing applications
+     * expect it. The color is determined when painting, instead of installed as the foreground, so that enabling or
+     * disabling a cell renderer cannot replace the colors that the cell renderer has configured.
+     */
+    private @NotNull Color getDisabledTextColor(@NotNull JLabel l) {
+        Color foreground = l.getForeground();
+        if (AquaColors.isPriority(foreground) || cellEditorPolicy.getCellStatus(l) != null) {
+            return foreground;
+        }
+        AquaAppearance appearance = AppearanceManager.ensureAppearance(l);
+        return colors.getForeground(new AppearanceContext(appearance, AquaUIPainter.State.DISABLED, false, false));
     }
 
     private static boolean isSearchFieldPrompt(@NotNull JLabel l) {
